@@ -1,0 +1,111 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  passwordHash  String?
+  createdAt     DateTime @default(now())
+  memberships   GroupMember[]
+  expenses      Expense[]
+  expenseShares ExpenseParticipant[]
+  settlementsSent     Settlement[] @relation("SettlementFrom")
+  settlementsReceived Settlement[] @relation("SettlementTo")
+}
+
+enum GroupType {
+  ONE_OFF
+  RECURRING
+}
+
+model Group {
+  id           String   @id @default(cuid())
+  name         String
+  type         GroupType
+  baseCurrency String
+  createdAt    DateTime @default(now())
+  memberships  GroupMember[]
+  expenses     Expense[]
+  settlements  Settlement[]
+}
+
+enum GroupRole {
+  ADMIN
+  MEMBER
+}
+
+model GroupMember {
+  id          String @id @default(cuid())
+  userId      String
+  role        GroupRole
+  joinedAt    DateTime @default(now())
+  groupId     String
+  group       Group @relation(fields: [groupId], references: [id])
+  user        User @relation(fields: [userId], references: [id])
+  @@unique([groupId, userId])
+}
+
+enum SplitType {
+  EQUAL
+  EXACT_AMOUNT
+  PERCENTAGE
+}
+
+model Expense {
+  id           String @id @default(cuid())
+  description  String
+  splitType    SplitType
+  amount       Decimal
+  exchangeRate Decimal
+  expenseDate  DateTime @default(now())
+  createdAt    DateTime @default(now())
+  groupId      String
+  group        Group @relation(fields: [groupId], references: [id])
+  payerId      String
+  payer        User @relation(fields: [payerId], references: [id])
+  participants ExpenseParticipant[]
+}
+
+model ExpenseParticipant {
+  id                String @id @default(cuid())
+  shareAmount       Decimal
+  shareAmountBase   Decimal
+  expenseId         String
+  expense           Expense @relation(fields: [expenseId], references: [id])
+  userId            String
+  user              User @relation(fields: [userId], references: [id])
+}
+
+enum SettlementStatus {
+  PENDING 
+  COMPLETED
+  FAILED
+}
+
+model Settlement {
+  id                    String   @id @default(cuid())
+  amount                Decimal
+  status                SettlementStatus
+  stripePaymentIntentId String?
+  createdAt             DateTime @default(now())
+  completedAt           DateTime?
+  groupId               String
+  group                 Group    @relation(fields: [groupId], references: [id])
+  fromUserId            String
+  fromUser              User     @relation("SettlementFrom", fields: [fromUserId], references: [id])
+  toUserId              String
+  toUser                User     @relation("SettlementTo", fields: [toUserId], references: [id])
+}
+
