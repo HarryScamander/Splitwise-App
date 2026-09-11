@@ -48,7 +48,6 @@ function simplifyDebts(balances: Balance[]): Transaction[] {
     }
 
     return transactions;
-    
 }
 
 const testBalances: Balance[] = [
