@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import { logout } from "@/lib/actions/auth";
+import { getCurrentUser } from "@/lib/auth";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,7 +20,9 @@ export const metadata: Metadata = {
   description: "Split expenses with friends, settle up fairly.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const user = await getCurrentUser();
+
   return (
     <html
       lang="en"
@@ -33,6 +37,44 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             >
               Splitwise
             </Link>
+            <nav className="flex items-center gap-4 text-sm">
+              {user ? (
+                <>
+                  <Link
+                    href="/groups"
+                    className="font-medium text-zinc-700 hover:text-black dark:text-zinc-300 dark:hover:text-white"
+                  >
+                    Groups
+                  </Link>
+                  <span className="text-zinc-500 dark:text-zinc-400">
+                    {user.name}
+                  </span>
+                  <form action={logout}>
+                    <button
+                      type="submit"
+                      className="font-medium text-zinc-700 hover:text-black dark:text-zinc-300 dark:hover:text-white"
+                    >
+                      Log out
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="font-medium text-zinc-700 hover:text-black dark:text-zinc-300 dark:hover:text-white"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="rounded-full bg-foreground px-4 py-1.5 font-medium text-background transition-colors hover:bg-[#383838] dark:bg-white dark:text-black dark:hover:bg-[#ccc]"
+                  >
+                    Sign up
+                  </Link>
+                </>
+              )}
+            </nav>
           </div>
         </header>
         <main className="flex flex-1 flex-col">{children}</main>
