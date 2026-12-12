@@ -46,9 +46,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   >
                     Groups
                   </Link>
-                  <span className="text-zinc-500 dark:text-zinc-400">
+                  <Link
+                    href="/profile"
+                    className="font-medium text-zinc-500 hover:text-black dark:text-zinc-400 dark:hover:text-white"
+                  >
                     {user.name}
-                  </span>
+                  </Link>
                   <form action={logout}>
                     <button
                       type="submit"
